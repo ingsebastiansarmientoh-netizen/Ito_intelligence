@@ -1,0 +1,4 @@
+# ADR-0004 Autenticación inicial: Argon2id + sesión opaca; OIDC para producción
+**Contexto.** §8 pide proveedores de identidad consolidados y no construir autenticación propia innecesariamente. Fase 1 requiere un mecanismo seguro y probable localmente sin dependencias externas.
+**Decisión.** Fase 1: contraseñas Argon2id (argon2-cffi), sesión opaca de 256 bits guardada como SHA-256, cookie HttpOnly/SameSite=Lax/Secure, CSRF double-submit, bloqueo por fallos, invitaciones de un uso. Producción: **OIDC con Entra ID / External ID y MFA**; el IdP reemplaza la verificación de contraseña, se mantiene la sesión de servidor y todo el modelo de autorización.
+**Consecuencias.** No se habilita a usuarios externos con contraseña local sin MFA (SEC-01 es P0). No hay recuperación de contraseña (se delega al IdP).

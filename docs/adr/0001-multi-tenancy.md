@@ -1,0 +1,4 @@
+# ADR-0001 Multi-tenancy: BD compartida + contexto verificado + RLS
+**Contexto.** §7 exige aislamiento estricto; una fuga entre organizaciones es bloqueante. Una BD por tenant multiplica costo y operación de migraciones.
+**Decisión.** PostgreSQL compartido con `organization_id` en toda tabla de cliente. Tres capas: (1) contexto de organización derivado de la membresía verificada en el servidor (404 si no hay), (2) filtro explícito en consultas, (3) RLS con `set_config` por transacción y rol de aplicación sin ownership ni BYPASSRLS. FK compuestas impiden relaciones entre tenants. BD dedicada como opción Enterprise.
+**Consecuencias.** Toda tabla nueva de cliente requiere RLS y prueba de acceso cruzado. Consultas de plataforma solo vía funciones `SECURITY DEFINER` que devuelven agregados. Si se usa PgBouncer en modo transacción, `set_config(..., true)` sigue siendo correcto (es local a la transacción).

@@ -1,0 +1,3 @@
+# ADR-0006 IA fuera del camino crítico; cálculos deterministas
+**Decisión.** Fechas, plazos, permisos, saldos, avance ponderado, EVM y alertas se calculan con código determinista y probado (Decimal para dinero). La IA interpreta, resume, clasifica y redacta, siempre con citas; sus resultados son preliminares hasta validación humana. Ninguna acción de nivel 3 (ejecutar) se autoriza por instrucción del modelo: el backend valida permisos y exige confirmación humana.
+**Consecuencias.** Si el proveedor de IA falla, la gestión central sigue operando. Adaptador de proveedor desacoplado (Claude como candidato inicial, OpenAI alternativo).

@@ -1,0 +1,61 @@
+# Entorno LOCAL de desarrollo. No es una topología productiva (ver docs/architecture).
+name: ito-intelligence
+
+x-db-env: &db-env
+  ITO_DATABASE_URL: postgresql+psycopg://ito_app:${ITO_APP_DB_PASSWORD:?}@db:5432/ito
+  ITO_MIGRATION_DATABASE_URL: postgresql+psycopg://ito_owner:${ITO_OWNER_DB_PASSWORD:?}@db:5432/ito
+
+services:
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Defina POSTGRES_PASSWORD en .env}
+      ITO_OWNER_DB_PASSWORD: ${ITO_OWNER_DB_PASSWORD:?}
+      ITO_APP_DB_PASSWORD: ${ITO_APP_DB_PASSWORD:?}
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+      - ./infrastructure/docker/postgres:/docker-entrypoint-initdb.d:ro
+    ports: ["127.0.0.1:5432:5432"]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d ito"]
+      interval: 5s
+      retries: 20
+
+  migrate:
+    build: ./apps/api
+    command: ["alembic", "upgrade", "head"]
+    environment: *db-env
+    depends_on:
+      db: { condition: service_healthy }
+    restart: "no"
+
+  seed:
+    build: ./apps/api
+    command: ["python", "-m", "scripts.seed_dev"]
+    environment:
+      <<: *db-env
+      ITO_ENVIRONMENT: development
+      ITO_SEED_PASSWORD: ${ITO_SEED_PASSWORD:?}
+    depends_on:
+      migrate: { condition: service_completed_successfully }
+    restart: "no"
+
+  api:
+    build: ./apps/api
+    environment:
+      ITO_DATABASE_URL: postgresql+psycopg://ito_app:${ITO_APP_DB_PASSWORD:?}@db:5432/ito
+      ITO_ENVIRONMENT: development
+      ITO_COOKIE_SECURE: "false"   # HTTP local; en staging/producción la app exige true
+    depends_on:
+      migrate: { condition: service_completed_successfully }
+    ports: ["127.0.0.1:8000:8000"]
+
+  web:
+    build:
+      context: ./apps/web
+      args: { API_INTERNAL_URL: "http://api:8000" }
+    depends_on: [api]
+    ports: ["127.0.0.1:3000:3000"]
+
+volumes:
+  pgdata:

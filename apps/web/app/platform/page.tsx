@@ -6,6 +6,7 @@ import { AuditTable } from "@/components/audit-table";
 import { Alert, Button, Card, Field, Loading } from "@/components/ui";
 import { api, type AuditEntry, type OrgSummary } from "@/lib/api";
 import { useApi } from "@/lib/use-api";
+import { ORG_STATUS, label } from "@/lib/labels";
 
 export default function PlatformPage() {
   const [orgs, reload] = useApi<OrgSummary[]>("/platform/organizations");
@@ -88,7 +89,7 @@ export default function PlatformPage() {
               {orgs.data.map((o) => (
                 <tr key={o.id} className="border-b border-line last:border-0">
                   <td className="px-4 py-2">{o.name} <span className="text-ink-2">({o.slug})</span></td>
-                  <td className="px-4 py-2">{o.status}</td>
+                  <td className="px-4 py-2">{label(ORG_STATUS, o.status)}</td>
                   <td className="px-4 py-2">{o.member_count}</td>
                   <td className="px-4 py-2">{o.project_count}</td>
                   <td className="px-4 py-2 text-right">

@@ -1,5 +1,6 @@
 import type { AuditEntry } from "@/lib/api";
 import { Card, EmptyState } from "./ui";
+import { OUTCOME, label } from "@/lib/labels";
 
 export function AuditTable({ entries }: { entries: AuditEntry[] }) {
   if (entries.length === 0) return <EmptyState title="Sin eventos registrados" />;
@@ -22,7 +23,7 @@ export function AuditTable({ entries }: { entries: AuditEntry[] }) {
                 {new Date(e.occurred_at).toLocaleString("es-CL", { timeZone: "America/Santiago" })}
               </td>
               <td className="px-4 py-2 font-mono">{e.action}</td>
-              <td className={`px-4 py-2 ${e.outcome === "success" ? "text-success" : "text-danger"}`}>{e.outcome}</td>
+              <td className={`px-4 py-2 ${e.outcome === "success" ? "text-success" : "text-danger"}`}>{label(OUTCOME, e.outcome)}</td>
               <td className="px-4 py-2">{e.resource_type ? `${e.resource_type}:${e.resource_id?.slice(0, 8)}` : "—"}</td>
               <td className="px-4 py-2 font-mono text-xs">{e.actor_user_id?.slice(0, 8) ?? "—"}</td>
             </tr>

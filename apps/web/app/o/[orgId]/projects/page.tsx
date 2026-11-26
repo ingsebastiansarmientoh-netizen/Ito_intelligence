@@ -6,6 +6,7 @@ import { Alert, Button, Card, EmptyState, Field, Loading } from "@/components/ui
 import { api, type Project } from "@/lib/api";
 import { useSession } from "@/lib/session";
 import { useApi } from "@/lib/use-api";
+import { PROJECT_STATUS, label } from "@/lib/labels";
 
 export default function ProjectsPage() {
   const { orgId } = useParams<{ orgId: string }>();
@@ -86,7 +87,7 @@ export default function ProjectsPage() {
                 <tr key={p.id} className="border-b border-line last:border-0">
                   <td className="px-4 py-2 font-mono">{p.code}</td>
                   <td className="px-4 py-2">{p.name}</td>
-                  <td className="px-4 py-2">{p.status}</td>
+                  <td className="px-4 py-2">{label(PROJECT_STATUS, p.status)}</td>
                   <td className="px-4 py-2">{p.start_date ?? "—"}</td>
                   <td className="px-4 py-2">{p.end_date ?? "—"}</td>
                 </tr>

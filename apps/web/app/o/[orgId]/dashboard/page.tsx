@@ -3,15 +3,8 @@
 import { useParams } from "next/navigation";
 import { Alert, Card, Loading, StateBadge } from "@/components/ui";
 import type { Dashboard } from "@/lib/api";
+import { PROJECT_STATUS, label } from "@/lib/labels";
 import { useApi } from "@/lib/use-api";
-
-const STATUS_LABEL: Record<string, string> = {
-  planning: "Planificación",
-  active: "En ejecución",
-  suspended: "Suspendido",
-  closing: "En cierre",
-  closed: "Cerrado",
-};
 
 export default function DashboardPage() {
   const { orgId } = useParams<{ orgId: string }>();
@@ -32,7 +25,7 @@ export default function DashboardPage() {
         </Card>
         {Object.entries(d.projects_by_status).map(([s, n]) => (
           <Card key={s}>
-            <div className="text-sm text-ink-2">{STATUS_LABEL[s] ?? s}</div>
+            <div className="text-sm text-ink-2">{label(PROJECT_STATUS, s)}</div>
             <div className="mt-1 text-3xl font-semibold">{n}</div>
           </Card>
         ))}

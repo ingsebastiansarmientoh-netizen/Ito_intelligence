@@ -6,6 +6,7 @@ import { Alert, Button, Card, Field, Loading } from "@/components/ui";
 import { api, type Member } from "@/lib/api";
 import { useSession } from "@/lib/session";
 import { useApi } from "@/lib/use-api";
+import { MEMBER_STATUS, label } from "@/lib/labels";
 
 const ROLES = [
   ["org_admin", "Administrador de organización"],
@@ -99,7 +100,7 @@ export default function MembersPage() {
                   <td className="px-4 py-2">{m.full_name}</td>
                   <td className="px-4 py-2">{m.email}</td>
                   <td className="px-4 py-2">{m.role_name}</td>
-                  <td className="px-4 py-2">{m.status}</td>
+                  <td className="px-4 py-2">{label(MEMBER_STATUS, m.status)}</td>
                   {canManage && (
                     <td className="px-4 py-2 text-right">
                       {m.status === "active" && <Button variant="ghost" onClick={() => void setStatus(m, "suspended")}>Suspender</Button>}

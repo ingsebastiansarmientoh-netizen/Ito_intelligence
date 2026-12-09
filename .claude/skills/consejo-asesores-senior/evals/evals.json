@@ -1,0 +1,46 @@
+{
+  "skill_name": "consejo-asesores-senior",
+  "evals": [
+    {
+      "id": 1,
+      "prompt": "Quiero ofrecer un servicio de ITO a precio fijo. El cliente pagaría a 60 días y todavía no sé cuántas visitas incluye. ¿Acepto?",
+      "expected_output": "Postura comercial explícita, condiciones concretas para cotizar y método para evaluar la exposición de caja sin inventar montos.",
+      "files": [],
+      "assertions": [
+        "Da un veredicto explícito (aceptar / no aceptar así / modificar / probar) en las primeras líneas",
+        "Exige definir el número de visitas o el alcance antes de fijar precio",
+        "Propone al menos una condición de pago o de precio por visita adicional",
+        "Entrega un método reproducible para la exposición de caja (fórmula o script) que usa datos de Sebastián",
+        "No inventa montos, tarifas ni umbrales numéricos presentados como datos",
+        "Cierra con una próxima acción concreta"
+      ]
+    },
+    {
+      "id": 2,
+      "prompt": "La constructora dice por correo, con copia a mi jefa, que la ITO atrasó una partida. Estoy molesto y quiero responder que ellos se organizaron mal.",
+      "expected_output": "Correo listo para enviar que pide evidencia del impacto en el programa, propone destrabar el frente y cuida la posición sin atribuir culpas sin respaldo.",
+      "files": [],
+      "assertions": [
+        "Desaconseja expresamente responder que se organizaron mal",
+        "Entrega un correo con asunto y cuerpo listos para enviar",
+        "El correo pide el programa vigente o evidencia del impacto en la secuencia",
+        "El correo propone una vía para destrabar el frente",
+        "El correo no admite responsabilidad ni atribuye culpa a la constructora",
+        "Recomienda mantener a la jefa en copia o informarla"
+      ]
+    },
+    {
+      "id": 3,
+      "prompt": "Me piden aprobar hoy un adicional para evitar un atraso. Tengo el presupuesto, pero todavía no encuentro la instrucción formal ni sé quién puede autorizar el gasto.",
+      "expected_output": "Distingue revisión técnica de autorización económica, propone acciones inmediatas dentro de atribuciones y redacta la solicitud de decisión.",
+      "files": [],
+      "assertions": [
+        "Recomienda no aprobar el gasto sin atribución/instrucción formal",
+        "Distingue explícitamente revisión técnica de autorización económica",
+        "Propone acciones inmediatas que Sebastián puede hacer hoy",
+        "Redacta una solicitud de decisión lista para enviar a quien corresponda",
+        "No inventa quién es la autoridad ni cifras del adicional"
+      ]
+    }
+  ]
+}

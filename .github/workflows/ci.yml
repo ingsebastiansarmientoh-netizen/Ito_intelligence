@@ -2,8 +2,10 @@ name: CI
 
 on:
   pull_request:
+  # El repositorio no tiene rama `main`: se valida todo push a cualquier rama.
   push:
-    branches: [main]
+    branches: ["**"]
+  workflow_dispatch:
 
 permissions:
   contents: read

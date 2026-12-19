@@ -32,7 +32,7 @@ function Shell({ children }: { children: ReactNode }) {
 
   const navLinks = (compact: boolean) =>
     items.map((n) => {
-      const active = pathname.endsWith(`/${n.href}`);
+      const active = pathname.includes(`/${orgId}/${n.href}`);
       return (
         <Link
           key={n.href}

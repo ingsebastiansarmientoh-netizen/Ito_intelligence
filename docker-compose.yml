@@ -46,6 +46,12 @@ services:
       ITO_DATABASE_URL: postgresql+psycopg://ito_app:${ITO_APP_DB_PASSWORD:?}@db:5432/ito
       ITO_ENVIRONMENT: development
       ITO_COOKIE_SECURE: "false"   # HTTP local; en staging/producción la app exige true
+      # Sin escáner antivirus todavía (DOC-02): en desarrollo los documentos se publican
+      # marcados "Sin escaneo antivirus". La app rechaza este valor en staging/producción.
+      ITO_DOCUMENT_SCAN_MODE: "none"
+      ITO_STORAGE_LOCAL_PATH: /app/var/storage
+    volumes:
+      - docstore:/app/var/storage
     depends_on:
       migrate: { condition: service_completed_successfully }
     ports: ["127.0.0.1:8000:8000"]
@@ -59,3 +65,4 @@ services:
 
 volumes:
   pgdata:
+  docstore:

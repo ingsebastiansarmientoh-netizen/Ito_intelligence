@@ -125,3 +125,15 @@ export type OrgSummary = {
   member_count: number;
   project_count: number;
 };
+export type ProjectDocument = {
+  id: string;
+  original_filename: string;
+  content_type: string;
+  size_bytes: number;
+  sha256: string;
+  status: string;
+  scan_result: string;
+  uploaded_by: string | null;
+  uploaded_by_name: string | null;
+  created_at: string;
+};

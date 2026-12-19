@@ -8,7 +8,8 @@ COPY app ./app
 COPY alembic ./alembic
 COPY alembic.ini ./
 COPY scripts ./scripts
-RUN pip install --no-cache-dir . && chown -R app:app /app
+# var/storage: documentos cargados (volumen en Compose; Blob Storage en cloud).
+RUN pip install --no-cache-dir . && mkdir -p /app/var/storage && chown -R app:app /app
 USER app
 EXPOSE 8000
 HEALTHCHECK --interval=15s --timeout=3s --retries=5 \

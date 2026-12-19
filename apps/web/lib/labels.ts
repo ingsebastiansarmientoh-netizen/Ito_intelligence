@@ -18,3 +18,14 @@ export const OUTCOME: Record<string, string> = {
   failure: "Fallido",
 };
 export const label = (map: Record<string, string>, v: string) => map[v] ?? v;
+export const DOCUMENT_STATUS: Record<string, string> = {
+  quarantined: "En cuarentena",
+  available: "Disponible",
+  rejected: "Rechazado",
+};
+export const SCAN_RESULT: Record<string, string> = {
+  pending: "Escaneo pendiente",
+  not_scanned: "Sin escaneo antivirus",
+  clean: "Escaneado sin amenazas",
+  infected: "Amenaza detectada",
+};

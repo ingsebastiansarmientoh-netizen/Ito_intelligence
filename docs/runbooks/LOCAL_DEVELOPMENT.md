@@ -48,7 +48,9 @@ export ITO_MIGRATION_DATABASE_URL=postgresql+psycopg://ito_owner:owner-local@loc
 alembic upgrade head
 ITO_ENVIRONMENT=development ITO_SEED_PASSWORD='elija-una-clave-larga' python -m scripts.seed_dev
 ITO_DATABASE_URL=postgresql+psycopg://ito_app:app-local@localhost/ito \
-  ITO_ENVIRONMENT=development ITO_COOKIE_SECURE=false uvicorn app.main:app --port 8000
+  ITO_ENVIRONMENT=development ITO_COOKIE_SECURE=false \
+  ITO_DOCUMENT_SCAN_MODE=none ITO_STORAGE_LOCAL_PATH=var/storage \
+  uvicorn app.main:app --port 8000
 
 # en otra terminal
 cd apps/web && npm ci && npm run dev     # http://localhost:3000
@@ -62,5 +64,6 @@ cd apps/api && pytest
 # E2E (con api + web corriendo y datos demo)
 cd apps/web && npx playwright install chromium && ITO_SEED_PASSWORD='...' npm run e2e
 ```
-`ITO_COOKIE_SECURE=false` solo es válido en desarrollo; la aplicación lo rechaza en
+`ITO_DOCUMENT_SCAN_MODE=none` publica documentos sin escaneo antivirus (marcados así en la
+interfaz) y, como `ITO_COOKIE_SECURE=false`, solo es válido en desarrollo; la aplicación lo rechaza en
 staging/producción.

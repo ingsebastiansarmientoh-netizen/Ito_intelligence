@@ -8,6 +8,7 @@ PostgreSQL son parte de lo que se prueba.
 import os
 import subprocess
 import sys
+import tempfile
 import uuid
 from collections.abc import Iterator
 from dataclasses import dataclass
@@ -31,6 +32,9 @@ OWNER_URL = _admin.set(database=TEST_DB)
 os.environ["ITO_DATABASE_URL"] = APP_URL.render_as_string(hide_password=False)
 os.environ["ITO_ENVIRONMENT"] = "test"
 os.environ["ITO_COOKIE_SECURE"] = "false"
+STORAGE_DIR = Path(tempfile.mkdtemp(prefix="ito-test-storage-"))
+os.environ["ITO_STORAGE_LOCAL_PATH"] = str(STORAGE_DIR)
+os.environ["ITO_DOCUMENT_SCAN_MODE"] = "none"  # cada prueba de cuarentena lo cambia
 
 
 def _bootstrap_database() -> None:
@@ -73,8 +77,8 @@ def _clean(owner_engine: Engine) -> None:
     with owner_engine.begin() as c:
         c.execute(
             text(
-                "TRUNCATE audit_logs, project_members, projects, invitations, memberships,"
-                " auth_sessions RESTART IDENTITY"
+                "TRUNCATE audit_logs, documents, project_members, projects, invitations,"
+                " memberships, auth_sessions RESTART IDENTITY"
             )
         )
         # DELETE (no TRUNCATE CASCADE) para conservar los roles de sistema sembrados.

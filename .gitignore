@@ -6,6 +6,8 @@ __pycache__/
 .mypy_cache/
 .ruff_cache/
 *.egg-info/
+# Documentos cargados en desarrollo local
+apps/api/var/
 # Node
 node_modules/
 .next/

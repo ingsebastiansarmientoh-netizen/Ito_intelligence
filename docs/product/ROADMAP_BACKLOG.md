@@ -8,7 +8,7 @@ Prioridad: P0 bloquea la siguiente etapa · P1 necesario para la etapa · P2 mej
 |---|---|---|
 | 0 Ingeniería y viabilidad | Parcial | Faltan: PoC M365 en tenant real, costos con calculadora oficial, revisión legal Ley 21.719 |
 | 1 Núcleo SaaS | **Hecho (local)** | Sin despliegue cloud, sin OIDC/MFA |
-| 2 Documentos + IA | Siguiente | Iniciar con carga manual; SharePoint después de la PoC |
+| 2 Documentos + IA | **En curso** | DOC-01 hecho (local, 2026-12-19). Siguiente: DOC-02 (worker + antivirus) |
 | 3 Finanzas (presupuesto, OC, NDC) + plazos | Planificado | Núcleo de la cuña |
 | 5 Programación + Curva S | Planificado | Adelantar respecto de Fase 4 |
 | 4 Microsoft 365 | PoC ya; integración según resultado | |
@@ -23,7 +23,7 @@ Prioridad: P0 bloquea la siguiente etapa · P1 necesario para la etapa · P2 mej
 | SEC-03 | P0 | Rate limiting por IP y global (WAF o middleware) | Pruebas de carga muestran 429 bajo abuso |
 | OPS-01 | P0 | Despliegue piloto en cloud con IaC (Terraform), secretos en Key Vault, backups PITR | Restauración probada y documentada en runbook |
 | M365-01 | P0 | PoC Graph: `Sites.Selected`, lectura de Excel de presupuesto, delta query | Informe con resultado en tenant real del piloto |
-| DOC-01 | P1 | Carga de documentos: validación MIME/tamaño, hash, cuarentena, almacenamiento de objetos | Duplicado detectado por hash; archivo no permitido rechazado; prueba de aislamiento tenant |
+| DOC-01 ✔ local | P1 | Carga de documentos: validación MIME/tamaño, hash, cuarentena, almacenamiento de objetos | Duplicado detectado por hash; archivo no permitido rechazado; prueba de aislamiento tenant |
 | DOC-02 | P1 | Pipeline asíncrono (worker + cola + idempotencia + DLQ) | Worker caído reanuda sin duplicar; prueba automatizada |
 | AI-01 | P1 | Adaptador de proveedor IA (Claude/OpenAI) + medición de tokens por tenant | Cambio de modelo por configuración; `usage_records` poblado |
 | AI-02 | P1 | Búsqueda híbrida con citas y filtro de permisos previo al retrieval | Respuesta sin cita = no se muestra como hecho; prueba de no fuga entre tenants |

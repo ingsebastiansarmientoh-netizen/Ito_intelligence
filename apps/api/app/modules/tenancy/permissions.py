@@ -20,6 +20,8 @@ class P(StrEnum):
     PROJECT_MEMBER_MANAGE = "project_member:manage"
     DASHBOARD_READ = "dashboard:read"
     AUDIT_READ = "audit:read"
+    DOCUMENT_READ = "document:read"  # en proyectos visibles para el usuario
+    DOCUMENT_UPLOAD = "document:upload"
 
 
 ALL = frozenset(P)
@@ -39,16 +41,29 @@ SYSTEM_ROLES: dict[str, tuple[str, frozenset[P]]] = {
                 P.PROJECT_MEMBER_MANAGE,
                 P.DASHBOARD_READ,
                 P.AUDIT_READ,
+                P.DOCUMENT_READ,
+                P.DOCUMENT_UPLOAD,
             }
         ),
     ),
     "ito": (
         "Inspector técnico de obras",
-        frozenset({P.ORG_READ, P.MEMBER_READ, P.PROJECT_READ, P.DASHBOARD_READ}),
+        frozenset(
+            {
+                P.ORG_READ,
+                P.MEMBER_READ,
+                P.PROJECT_READ,
+                P.DASHBOARD_READ,
+                P.DOCUMENT_READ,
+                P.DOCUMENT_UPLOAD,
+            }
+        ),
     ),
     "site_admin": (
         "Administrador de obra / terreno",
-        frozenset({P.ORG_READ, P.PROJECT_READ, P.DASHBOARD_READ}),
+        frozenset(
+            {P.ORG_READ, P.PROJECT_READ, P.DASHBOARD_READ, P.DOCUMENT_READ, P.DOCUMENT_UPLOAD}
+        ),
     ),
     "contractor": (
         "Contratista / proveedor",
@@ -64,6 +79,7 @@ SYSTEM_ROLES: dict[str, tuple[str, frozenset[P]]] = {
                 P.PROJECT_READ_ALL,
                 P.DASHBOARD_READ,
                 P.AUDIT_READ,
+                P.DOCUMENT_READ,
             }
         ),
     ),

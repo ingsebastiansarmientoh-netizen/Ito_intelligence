@@ -116,3 +116,83 @@ def test_project_member_must_belong_to_same_org(two_orgs, factory):
     with pytest.raises(IntegrityError):
         # Proyecto de A con usuario que solo es miembro de B: la FK compuesta lo impide.
         factory.project_member(two_orgs["a"], two_orgs["pa"], ub)
+
+
+# ---------- Documentos (DOC-01) ----------
+
+_PDF = b"%PDF-1.7\n%%EOF\n"
+
+
+def _upload(client, org, project, name="a.pdf", data=_PDF):
+    return client.post(
+        f"/api/v1/orgs/{org}/projects/{project}/documents?filename={name}",
+        content=data,
+        headers={"Content-Type": "application/octet-stream"},
+    )
+
+
+def test_documents_are_isolated_between_orgs(two_orgs, make_client):
+    doc_b = _upload(make_client("admin@b.cl"), two_orgs["b"], two_orgs["pb"]).json()["id"]
+    client = make_client("admin@a.cl")
+    base_b = f"/api/v1/orgs/{two_orgs['b']}/projects/{two_orgs['pb']}/documents"
+    base_a_with_pb = f"/api/v1/orgs/{two_orgs['a']}/projects/{two_orgs['pb']}/documents"
+    assert client.get(base_b).status_code == 404
+    assert client.get(f"{base_b}/{doc_b}/content").status_code == 404
+    assert client.get(base_a_with_pb).status_code == 404
+    assert client.get(f"{base_a_with_pb}/{doc_b}/content").status_code == 404
+    assert _upload(client, two_orgs["b"], two_orgs["pb"]).status_code == 404
+    assert _upload(client, two_orgs["a"], two_orgs["pb"]).status_code == 404
+
+
+def test_same_file_in_two_orgs_is_not_a_duplicate(two_orgs, make_client):
+    assert _upload(make_client("admin@a.cl"), two_orgs["a"], two_orgs["pa"]).status_code == 201
+    assert _upload(make_client("admin@b.cl"), two_orgs["b"], two_orgs["pb"]).status_code == 201
+
+
+def test_rls_hides_documents_without_context_and_blocks_cross_org_insert(
+    two_orgs, make_client, app_engine
+):
+    _upload(make_client("admin@a.cl"), two_orgs["a"], two_orgs["pa"])
+    with app_engine.begin() as c:
+        assert c.scalar(text("SELECT count(*) FROM documents")) == 0
+        c.execute(
+            text("SELECT set_config('app.current_org_id', :o, true)"), {"o": str(two_orgs["b"])}
+        )
+        assert c.scalar(text("SELECT count(*) FROM documents")) == 0
+    with pytest.raises(ProgrammingError, match="row-level security"), app_engine.begin() as c:
+        c.execute(
+            text("SELECT set_config('app.current_org_id', :o, true)"), {"o": str(two_orgs["a"])}
+        )
+        c.execute(
+            text(
+                "INSERT INTO documents (organization_id, project_id, original_filename,"
+                " extension, content_type, size_bytes, sha256, storage_key, status, scan_result)"
+                " VALUES (:b, :pb, 'x.pdf', '.pdf', 'application/pdf', 1,"
+                " decode(repeat('00', 32), 'hex'), 'k', 'available', 'clean')"
+            ),
+            {"b": two_orgs["b"], "pb": two_orgs["pb"]},
+        )
+
+
+def test_document_cannot_point_to_project_of_another_org(two_orgs, factory):
+    from sqlalchemy.exc import IntegrityError
+
+    with pytest.raises(IntegrityError), factory.engine.begin() as c:
+        c.execute(
+            text(
+                "INSERT INTO documents (organization_id, project_id, original_filename,"
+                " extension, content_type, size_bytes, sha256, storage_key, status, scan_result)"
+                " VALUES (:a, :pb, 'x.pdf', '.pdf', 'application/pdf', 1,"
+                " decode(repeat('00', 32), 'hex'), 'k2', 'available', 'clean')"
+            ),
+            {"a": two_orgs["a"], "pb": two_orgs["pb"]},
+        )
+
+
+def test_app_role_cannot_delete_documents(two_orgs, make_client, app_engine):
+    _upload(make_client("admin@a.cl"), two_orgs["a"], two_orgs["pa"])
+    with pytest.raises(ProgrammingError, match="permission denied"), app_engine.begin() as c:
+        c.execute(
+            text("SELECT set_config('app.current_org_id', :o, true)"), {"o": str(two_orgs["a"])}
+        )
+        c.execute(text("DELETE FROM documents"))

@@ -13,6 +13,7 @@ from app.core.db import get_sessionmaker
 from app.core.security import constant_time_equals
 from app.modules.audit.router import router as audit_router
 from app.modules.dashboard.router import router as dashboard_router
+from app.modules.documents.router import router as documents_router
 from app.modules.identity.router import router as auth_router
 from app.modules.platform.router import router as platform_router
 from app.modules.projects.router import router as projects_router
@@ -82,6 +83,7 @@ def create_app() -> FastAPI:
     for r in (
         auth_router,
         projects_router,
+        documents_router,
         members_router,
         dashboard_router,
         audit_router,

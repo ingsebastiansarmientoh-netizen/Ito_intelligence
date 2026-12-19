@@ -67,3 +67,26 @@ test("ITO solo ve el proyecto asignado y no puede crear", async ({ page }) => {
   await expect(page.getByRole("cell", { name: "AND-002" })).toHaveCount(0);
   await expect(page.getByRole("button", { name: "Nuevo proyecto" })).toHaveCount(0);
 });
+
+test("ITO carga un documento al proyecto asignado y el duplicado se rechaza", async ({ page }) => {
+  await login(page, "ito@andes.demo");
+  await page.getByRole("link", { name: "Proyectos" }).click();
+  await page.getByRole("row", { name: /AND-001/ }).getByRole("link").click();
+  await expect(page.getByRole("heading", { name: "Documentos" })).toBeVisible();
+
+  const name = `Acta E2E ${Date.now()}.pdf`;
+  const file = { name, mimeType: "application/pdf", buffer: Buffer.from(`%PDF-1.7\n${name}\n%%EOF\n`) };
+  await page.getByLabel("Cargar documento").setInputFiles(file);
+  await expect(page.getByText(`«${name}» cargado.`)).toBeVisible();
+  await expect(page.getByRole("link", { name })).toBeVisible();
+
+  await page.getByLabel("Cargar documento").setInputFiles({ ...file, name: "copia.pdf" });
+  await expect(page.getByText("Este archivo ya fue cargado en el proyecto (mismo contenido)")).toBeVisible();
+
+  await page.getByLabel("Cargar documento").setInputFiles({
+    name: "falso.pdf",
+    mimeType: "application/pdf",
+    buffer: Buffer.from("esto no es un PDF"),
+  });
+  await expect(page.getByText("El contenido del archivo no corresponde a un .pdf válido")).toBeVisible();
+});

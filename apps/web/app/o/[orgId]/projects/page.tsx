@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useParams } from "next/navigation";
 import { useState, type FormEvent } from "react";
 import { Alert, Button, Card, EmptyState, Field, Loading } from "@/components/ui";
@@ -86,7 +87,11 @@ export default function ProjectsPage() {
               {state.data.map((p) => (
                 <tr key={p.id} className="border-b border-line last:border-0">
                   <td className="px-4 py-2 font-mono">{p.code}</td>
-                  <td className="px-4 py-2">{p.name}</td>
+                  <td className="px-4 py-2">
+                    <Link href={`/o/${orgId}/projects/${p.id}`} className="font-medium text-ink underline underline-offset-2">
+                      {p.name}
+                    </Link>
+                  </td>
                   <td className="px-4 py-2">{label(PROJECT_STATUS, p.status)}</td>
                   <td className="px-4 py-2">{p.start_date ?? "—"}</td>
                   <td className="px-4 py-2">{p.end_date ?? "—"}</td>
